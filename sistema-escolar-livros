@@ -1,0 +1,172 @@
+index.html
+style.css
+script.js
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Escolar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="login-container" id="loginContainer">
+        <h2>Login Professor(a)</h2>
+        <input type="text" id="username" placeholder="Usuário">
+        <input type="password" id="password" placeholder="Senha">
+        <button onclick="login()">Entrar</button>
+        <p id="error"></p>
+    </div>
+
+    <div class="dashboard" id="dashboard" style="display:none;">
+        <h2 id="welcome"></h2>
+        <button onclick="logout()" class="logout">Sair</button>
+        <div id="books"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4e73df, #1cc88a);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login-container, .dashboard {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 350px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4e73df;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #2e59d9;
+}
+
+.logout {
+    background-color: #e74a3b;
+    margin-bottom: 15px;
+}
+
+.book-card {
+    background-color: #f8f9fc;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+}
+
+// Banco de dados simulado
+const users = [
+    {
+        username: "prof4",
+        password: "123",
+        nome: "Professora 4º Ano",
+        acesso: ["4"]
+    },
+    {
+        username: "prof5",
+        password: "123",
+        nome: "Professora 5º Ano",
+        acesso: ["5"]
+    },
+    {
+        username: "ingles",
+        password: "123",
+        nome: "Professora de Inglês",
+        acesso: ["1", "2", "3", "4", "5"],
+        disciplina: "Inglês"
+    }
+];
+
+// Livros cadastrados
+const books = [
+    { serie: "1", nome: "Português 1º Ano" },
+    { serie: "2", nome: "Português 2º Ano" },
+    { serie: "3", nome: "Português 3º Ano" },
+    { serie: "4", nome: "Português 4º Ano" },
+    { serie: "5", nome: "Português 5º Ano" },
+    { serie: "1", nome: "Inglês 1º Ano", disciplina: "Inglês" },
+    { serie: "2", nome: "Inglês 2º Ano", disciplina: "Inglês" },
+    { serie: "3", nome: "Inglês 3º Ano", disciplina: "Inglês" },
+    { serie: "4", nome: "Inglês 4º Ano", disciplina: "Inglês" },
+    { serie: "5", nome: "Inglês 5º Ano", disciplina: "Inglês" }
+];
+
+function login() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const user = users.find(u => u.username === username && u.password === password);
+
+    if (!user) {
+        document.getElementById("error").innerText = "Usuário ou senha inválidos";
+        return;
+    }
+
+    sessionStorage.setItem("user", JSON.stringify(user));
+    showDashboard(user);
+}
+
+function showDashboard(user) {
+    document.getElementById("loginContainer").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("welcome").innerText = `Bem-vinda, ${user.nome}`;
+
+    const booksDiv = document.getElementById("books");
+    booksDiv.innerHTML = "";
+
+    const allowedBooks = books.filter(book => {
+        const temSerie = user.acesso.includes(book.serie);
+        const ehIngles = user.disciplina === "Inglês";
+
+        if (ehIngles) {
+            return temSerie && book.disciplina === "Inglês";
+        }
+
+        return temSerie && !book.disciplina;
+    });
+
+    allowedBooks.forEach(book => {
+        const div = document.createElement("div");
+        div.classList.add("book-card");
+        div.innerText = book.nome;
+        booksDiv.appendChild(div);
+    });
+}
+
+function logout() {
+    sessionStorage.removeItem("user");
+    location.reload();
+}
+
+// Se já estiver logado
+const savedUser = JSON.parse(sessionStorage.getItem("user"));
+if (savedUser) {
+    showDashboard(savedUser);
+}
